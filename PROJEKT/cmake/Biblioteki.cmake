@@ -16,5 +16,18 @@ FetchContent_Declare(sfml
     URL https://codeload.github.com/SFML/SFML/zip/refs/tags/3.0.2
     URL_HASH SHA256=3c8467414cf634c32419973b22faefcb8b30002f908b77fb658692e9a580a907
 )
+FetchContent_Declare(imgui
+    URL https://codeload.github.com/ocornut/imgui/zip/refs/tags/v1.91.9b
+    URL_HASH SHA256=fd37507c8476a6d14cc7c4b352401f31bcbd0f0d995d35390811e968c466f46e
+)
+FetchContent_Declare(imgui_sfml
+    URL https://codeload.github.com/SFML/imgui-sfml/zip/refs/tags/v3.0
+    URL_HASH SHA256=000d37c5a2cf6b4cf64fc65183af70cbe1b0f798c0598d2bc0acbad09d69286f
+)
 
-FetchContent_MakeAvailable(sfml)
+FetchContent_MakeAvailable(sfml imgui)
+
+# ImGui-SFML ma użyć SFML i ImGui pobranych wyżej.
+set(IMGUI_DIR "${imgui_SOURCE_DIR}")
+set(IMGUI_SFML_FIND_SFML OFF)
+FetchContent_MakeAvailable(imgui_sfml)
