@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Projekt 27 (WSL)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Projekt27",
+            "cwd": "${workspaceFolder}/PROJEKT",
+            "preLaunchTask": "Buduj Projekt27",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb",
+            "externalConsole": false,
+            "stopAtEntry": false
+        }
+    ]
+}
