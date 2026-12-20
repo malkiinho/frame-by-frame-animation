@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.22...3.24)
+project(Projekt27 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Biblioteki dołączamy do programu przy kompilacji.
+set(BUILD_SHARED_LIBS OFF)
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    set(SFML_USE_STATIC_STD_LIBS ON)
+endif()
+
+include(cmake/Biblioteki.cmake)
+
+add_executable(Projekt27 WIN32
+    src/main.cpp
+)
+
+target_include_directories(Projekt27 PRIVATE include)
+target_link_libraries(Projekt27 PRIVATE SFML::Graphics)
+if(WIN32)
+    target_link_libraries(Projekt27 PRIVATE SFML::Main)
+endif()
+if(MSVC)
+    target_compile_options(Projekt27 PRIVATE /utf-8 /W4 /MP)
+else()
+    target_compile_options(Projekt27 PRIVATE -Wall -Wextra -Wpedantic)
+endif()
