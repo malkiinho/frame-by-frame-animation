@@ -7,8 +7,8 @@
 void Interface::tools(Editor& editor)
 {
     ImGui::SeparatorText("Tools");
-    const char* names[] = {"None", "Polyline"};
-    for (int i = 0; i < 2; ++i)
+    const char* names[] = {"None", "Polyline", "Curve"};
+    for (int i = 0; i < 3; ++i)
     {
         Tool tool = static_cast<Tool>(i);
         if (i > 0 && i % 2 == 0)

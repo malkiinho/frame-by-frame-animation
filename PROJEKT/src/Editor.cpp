@@ -34,14 +34,14 @@ void Editor::startDrawing(sf::Vector2f point)
     if (tool == Tool::None)
         return;
 
-    if (tool == Tool::Polyline)
+    if (tool == Tool::Polyline || tool == Tool::Curve)
         points.push_back({std::round(point.x), std::round(point.y)});
 }
 
 Shape Editor::makeLine() const
 {
     Shape line = newShape();
-    line.type = 'l';
+    line.type = tool == Tool::Polyline ? 'l' : 's';
     line.filled = false;
     for (auto point : points)
     {
