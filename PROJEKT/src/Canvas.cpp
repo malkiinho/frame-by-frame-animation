@@ -34,4 +34,8 @@ void Canvas::draw(sf::RenderWindow& window, const Editor& editor)
 
     for (const Shape& shape : frame.shapes)
         drawShape(window, shape);
+
+    auto mouse = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+    if (auto shape = editor.preview(mouse))
+        drawShape(window, *shape);
 }

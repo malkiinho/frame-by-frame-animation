@@ -62,3 +62,15 @@ void Editor::cancelDrawing()
 {
     points.clear();
 }
+
+std::optional<Shape> Editor::preview(sf::Vector2f mouse) const
+{
+    if (points.empty())
+        return std::nullopt;
+
+    // Ostatni odcinek prowadzi do kursora, ale jeszcze go nie zapisujemy.
+    Shape line = makeLine();
+    line.values.push_back(mouse.x);
+    line.values.push_back(mouse.y);
+    return line;
+}

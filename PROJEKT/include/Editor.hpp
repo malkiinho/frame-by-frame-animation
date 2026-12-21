@@ -19,6 +19,7 @@ public:
     void startDrawing(sf::Vector2f point);
     void finishLine();
     void cancelDrawing();
+    std::optional<Shape> preview(sf::Vector2f mouse) const;
 
 private:
     std::vector<sf::Vector2f> points;
