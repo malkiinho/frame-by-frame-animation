@@ -36,6 +36,18 @@ void Editor::startDrawing(sf::Vector2f point)
 
     if (tool == Tool::Polyline || tool == Tool::Curve)
         points.push_back({std::round(point.x), std::round(point.y)});
+    else
+        dragStart = point;
+}
+
+void Editor::endDrawing(sf::Vector2f point)
+{
+    if (!dragStart)
+        return;
+
+    if (auto shape = makeDrag(tool, *dragStart, point, newShape()))
+        frame().shapes.push_back(std::move(*shape));
+    dragStart.reset();
 }
 
 Shape Editor::makeLine() const
@@ -61,10 +73,14 @@ void Editor::finishLine()
 void Editor::cancelDrawing()
 {
     points.clear();
+    dragStart.reset();
 }
 
 std::optional<Shape> Editor::preview(sf::Vector2f mouse) const
 {
+    if (dragStart)
+        return makeDrag(tool, *dragStart, mouse, newShape());
+
     if (points.empty())
         return std::nullopt;
 

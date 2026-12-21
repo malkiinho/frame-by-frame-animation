@@ -5,6 +5,54 @@
 #include <algorithm>
 #include <cmath>
 
+std::optional<Shape> makeDrag(Tool tool, sf::Vector2f start, sf::Vector2f end, Shape shape)
+{
+    float dx = end.x - start.x;
+    float dy = end.y - start.y;
+
+    switch (tool)
+    {
+        case Tool::Circle:
+        {
+            // Pierwsze kliknięcie wyznacza środek okręgu.
+            float radius = std::round(std::hypot(dx, dy));
+            if (radius < 1)
+                return std::nullopt;
+
+            shape.type = 'o';
+            shape.values = {std::round(start.x), std::round(start.y), radius};
+            break;
+        }
+        case Tool::Ellipse:
+        {
+            float rx = std::round(std::abs(dx) / 2);
+            float ry = std::round(std::abs(dy) / 2);
+            if (rx < 1 || ry < 1)
+                return std::nullopt;
+
+            shape.type = 'e';
+            shape.values = {std::round((start.x + end.x) / 2), std::round((start.y + end.y) / 2), rx, ry};
+            break;
+        }
+        default:
+            return std::nullopt;
+    }
+    return shape;
+}
+
+static std::vector<sf::Vector2f> ellipsePoints(float x, float y, float rx, float ry)
+{
+    // Większa elipsa potrzebuje więcej punktów, żeby była gładka.
+    int count = std::clamp(static_cast<int>(std::max(rx, ry) / 2) + 24, 24, 200);
+    std::vector<sf::Vector2f> points;
+    for (int i = 0; i < count; ++i)
+    {
+        float angle = 6.2831853f * i / count;
+        points.push_back({x + rx * std::cos(angle), y + ry * std::sin(angle)});
+    }
+    return points;
+}
+
 static std::vector<sf::Vector2f> curvePoints(const std::vector<sf::Vector2f>& points)
 {
     std::vector<sf::Vector2f> curve;
@@ -34,6 +82,10 @@ static std::vector<sf::Vector2f> curvePoints(const std::vector<sf::Vector2f>& po
 static std::vector<sf::Vector2f> outline(const Shape& shape)
 {
     const auto& v = shape.values;
+    if (shape.type == 'o')
+        return ellipsePoints(v[0], v[1], v[2], v[2]);
+    if (shape.type == 'e')
+        return ellipsePoints(v[0], v[1], v[2], v[3]);
     // Łamana, krzywa i trójkąt mają zapisane pary x, y.
     std::vector<sf::Vector2f> points;
     for (std::size_t i = 0; i + 1 < v.size(); i += 2)

@@ -36,6 +36,11 @@ static void handleInput(const sf::Event& event, sf::RenderWindow& window, Editor
         else if (press->button == sf::Mouse::Button::Right)
             editor.finishLine();
     }
+    else if (const auto* release = event.getIf<sf::Event::MouseButtonReleased>())
+    {
+        if (release->button == sf::Mouse::Button::Left)
+            editor.endDrawing(window.mapPixelToCoords(release->position));
+    }
     else if (const auto* key = event.getIf<sf::Event::KeyPressed>())
     {
         if (io.WantCaptureKeyboard)

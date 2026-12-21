@@ -17,12 +17,14 @@ public:
     Frame& frame();
 
     void startDrawing(sf::Vector2f point);
+    void endDrawing(sf::Vector2f point);
     void finishLine();
     void cancelDrawing();
     std::optional<Shape> preview(sf::Vector2f mouse) const;
 
 private:
     std::vector<sf::Vector2f> points;
+    std::optional<sf::Vector2f> dragStart;
 
     Shape newShape() const;
     Shape makeLine() const;
