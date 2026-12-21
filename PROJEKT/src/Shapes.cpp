@@ -34,6 +34,30 @@ std::optional<Shape> makeDrag(Tool tool, sf::Vector2f start, sf::Vector2f end, S
             shape.values = {std::round((start.x + end.x) / 2), std::round((start.y + end.y) / 2), rx, ry};
             break;
         }
+        case Tool::Square:
+        {
+            float side = std::round(std::max(std::abs(dx), std::abs(dy)));
+            if (side < 1)
+                return std::nullopt;
+
+            // Kwadrat można też ciągnąć w lewo i w górę.
+            float x = dx >= 0 ? start.x : start.x - side;
+            float y = dy >= 0 ? start.y : start.y - side;
+            shape.type = 'q';
+            shape.values = {std::round(x), std::round(y), side};
+            break;
+        }
+        case Tool::Triangle:
+        {
+            float x0 = std::round(start.x), y0 = std::round(start.y);
+            float x1 = std::round(end.x), y1 = std::round(end.y);
+            if (x0 == x1 || y0 == y1)
+                return std::nullopt;
+
+            shape.type = 'p';
+            shape.values = {std::round((x0 + x1) / 2), y0, x0, y1, x1, y1};
+            break;
+        }
         default:
             return std::nullopt;
     }
@@ -86,6 +110,9 @@ static std::vector<sf::Vector2f> outline(const Shape& shape)
         return ellipsePoints(v[0], v[1], v[2], v[2]);
     if (shape.type == 'e')
         return ellipsePoints(v[0], v[1], v[2], v[3]);
+    if (shape.type == 'q')
+        return {{v[0], v[1]}, {v[0] + v[2], v[1]}, {v[0] + v[2], v[1] + v[2]}, {v[0], v[1] + v[2]}};
+
     // Łamana, krzywa i trójkąt mają zapisane pary x, y.
     std::vector<sf::Vector2f> points;
     for (std::size_t i = 0; i + 1 < v.size(); i += 2)
