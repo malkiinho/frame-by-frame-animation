@@ -1,0 +1,64 @@
+#include "Editor.hpp"
+#include "Shapes.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <utility>
+
+Frame& Editor::frame()
+{
+    return animation.frames[current];
+}
+
+static sf::Color toColor(const float rgb[3])
+{
+    // ImGui podaje kolor od 0 do 1, a SFML od 0 do 255.
+    auto channel = [](float value)
+    {
+        return static_cast<std::uint8_t>(std::round(std::clamp(value, 0.f, 1.f) * 255));
+    };
+    return {channel(rgb[0]), channel(rgb[1]), channel(rgb[2])};
+}
+
+Shape Editor::newShape() const
+{
+    Shape shape;
+    shape.border = toColor(border);
+    shape.thickness = thickness;
+    return shape;
+}
+
+void Editor::startDrawing(sf::Vector2f point)
+{
+    if (tool == Tool::None)
+        return;
+
+    if (tool == Tool::Polyline)
+        points.push_back({std::round(point.x), std::round(point.y)});
+}
+
+Shape Editor::makeLine() const
+{
+    Shape line = newShape();
+    line.type = 'l';
+    line.filled = false;
+    for (auto point : points)
+    {
+        line.values.push_back(point.x);
+        line.values.push_back(point.y);
+    }
+    return line;
+}
+
+void Editor::finishLine()
+{
+    if (points.size() >= 2)
+        frame().shapes.push_back(makeLine());
+    points.clear();
+}
+
+void Editor::cancelDrawing()
+{
+    points.clear();
+}

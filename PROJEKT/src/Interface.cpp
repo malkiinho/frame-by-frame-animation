@@ -1,0 +1,49 @@
+#include "Interface.hpp"
+#include <imgui.h>
+
+#include <algorithm>
+#include <filesystem>
+
+void Interface::tools(Editor& editor)
+{
+    ImGui::SeparatorText("Tools");
+    const char* names[] = {"None", "Polyline"};
+    for (int i = 0; i < 2; ++i)
+    {
+        Tool tool = static_cast<Tool>(i);
+        if (i > 0 && i % 2 == 0)
+            ImGui::SameLine(145);
+        if (ImGui::RadioButton(names[i], editor.tool == tool))
+        {
+            editor.cancelDrawing();
+            editor.tool = tool;
+        }
+    }
+
+    ImGui::Spacing();
+    ImGui::ColorEdit3("Border", editor.border, ImGuiColorEditFlags_DisplayRGB);
+    ImGui::SliderInt("Thickness", &editor.thickness, 1, 50, "%d", ImGuiSliderFlags_AlwaysClamp);
+
+    if (editor.tool == Tool::None)
+        ImGui::TextDisabled("Select a drawing tool.");
+    else if (editor.tool == Tool::Polyline || editor.tool == Tool::Curve)
+        ImGui::TextDisabled("Click to add points.\nEnter or RMB to finish.\nEsc to cancel.");
+    else
+        ImGui::TextDisabled("Drag with the left button.");
+}
+
+void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
+{
+    float top = ImGui::GetFrameHeight();
+    float width = 314;
+    ImGui::SetNextWindowPos({0, top});
+    ImGui::SetNextWindowSize({width, ImGui::GetIO().DisplaySize.y - top});
+    ImGui::Begin("Sidebar", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
+                               | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::PushItemWidth(178);
+    tools(editor);
+    ImGui::PopItemWidth();
+    ImGui::End();
+
+    canvas.fit(window, width, top);
+}

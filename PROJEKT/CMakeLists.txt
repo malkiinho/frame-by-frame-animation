@@ -16,6 +16,10 @@ include(cmake/Biblioteki.cmake)
 
 add_executable(Projekt27 WIN32
     src/main.cpp
+    src/Editor.cpp
+    src/Shapes.cpp
+    src/Canvas.cpp
+    src/Interface.cpp
 )
 
 target_include_directories(Projekt27 PRIVATE include)

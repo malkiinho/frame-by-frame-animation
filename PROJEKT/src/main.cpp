@@ -1,6 +1,5 @@
 // Projekt 27 - Animacje poklatkowe (rotoskopia wektorowa)
-#include "Model.hpp"
-#include <SFML/Graphics/RenderWindow.hpp>
+#include "Interface.hpp"
 #include <imgui.h>
 #include <imgui-SFML.h>
 
@@ -22,6 +21,32 @@ static bool setupGui(sf::RenderWindow& window, const std::filesystem::path&)
     return ImGui::SFML::UpdateFontTexture();
 }
 
+static void handleInput(const sf::Event& event, sf::RenderWindow& window, Editor& editor)
+{
+    const auto& io = ImGui::GetIO();
+    if (const auto* press = event.getIf<sf::Event::MouseButtonPressed>())
+    {
+        // Kliknięcie w panel lub poza kartką nie może zostawić śladu.
+        if (io.WantCaptureMouse || !window.getViewport(window.getView()).contains(press->position))
+            return;
+
+        auto point = window.mapPixelToCoords(press->position);
+        if (press->button == sf::Mouse::Button::Left)
+            editor.startDrawing(point);
+        else if (press->button == sf::Mouse::Button::Right)
+            editor.finishLine();
+    }
+    else if (const auto* key = event.getIf<sf::Event::KeyPressed>())
+    {
+        if (io.WantCaptureKeyboard)
+            return;
+        if (key->code == sf::Keyboard::Key::Enter)
+            editor.finishLine();
+        else if (key->code == sf::Keyboard::Key::Escape)
+            editor.cancelDrawing();
+    }
+}
+
 int main(int argc, char* argv[])
 {
     auto desktop = sf::VideoMode::getDesktopMode().size;
@@ -36,23 +61,25 @@ int main(int argc, char* argv[])
     if (!setupGui(window, folder))
         return 1;
 
-    bool done = false;
+    Editor editor;
+    Canvas canvas;
+    Interface ui;
     sf::Clock clock;
-    while (!done)
+    while (!ui.closeWindow)
     {
         while (auto event = window.pollEvent())
         {
             ImGui::SFML::ProcessEvent(window, *event);
             if (event->is<sf::Event::Closed>())
-                done = true;
+                ui.closeWindow = true;
+            else
+                handleInput(*event, window, editor);
         }
 
         sf::Time elapsed = clock.restart();
         ImGui::SFML::Update(window, elapsed);
-        window.clear(sf::Color::White);
-        ImGui::Begin("Tools");
-        ImGui::Text("Canvas %u x %u", CanvasWidth, CanvasHeight);
-        ImGui::End();
+        ui.draw(window, editor, canvas);
+        canvas.draw(window, editor);
         ImGui::SFML::Render(window);
         window.display();
     }
