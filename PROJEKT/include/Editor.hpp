@@ -17,6 +17,8 @@ public:
     int thickness = 3;
 
     Frame& frame();
+    void goTo(std::size_t index);
+    void nextFrame();
 
     void startDrawing(sf::Vector2f point);
     void endDrawing(sf::Vector2f point);

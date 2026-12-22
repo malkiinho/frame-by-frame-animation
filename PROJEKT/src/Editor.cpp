@@ -11,6 +11,23 @@ Frame& Editor::frame()
     return animation.frames[current];
 }
 
+void Editor::goTo(std::size_t index)
+{
+    cancelDrawing();
+    current = index;
+}
+
+void Editor::nextFrame()
+{
+    // Nową klatkę dodajemy dopiero na końcu animacji.
+    if (current + 1 == animation.frames.size())
+    {
+        Frame next;
+        animation.frames.push_back(std::move(next));
+    }
+    goTo(current + 1);
+}
+
 static sf::Color toColor(const float rgb[3])
 {
     // ImGui podaje kolor od 0 do 1, a SFML od 0 do 255.

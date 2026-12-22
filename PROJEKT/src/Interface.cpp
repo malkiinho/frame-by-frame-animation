@@ -37,6 +37,33 @@ void Interface::tools(Editor& editor)
         ImGui::TextDisabled("Drag with the left button.");
 }
 
+void Interface::animationPanel(Editor& editor)
+{
+    ImGui::Spacing();
+    ImGui::SeparatorText("Animation");
+    ImGui::Text("Frame %zu / %zu", editor.current + 1, editor.animation.frames.size());
+
+    float half = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 2;
+    ImGui::BeginDisabled(editor.current == 0);
+    if (ImGui::Button("Previous", {half, 0}))
+        editor.goTo(editor.current - 1);
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (ImGui::Button("Next frame", {half, 0}))
+        editor.nextFrame();
+
+    if (ImGui::Button("Undo", {half, 0}))
+        editor.undo();
+    ImGui::SameLine();
+    if (ImGui::Button("Clear frame", {half, 0}))
+    {
+        editor.cancelDrawing();
+        editor.frame().shapes.clear();
+    }
+
+    ImGui::Spacing();
+}
+
 void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
 {
     float top = ImGui::GetFrameHeight();
@@ -47,6 +74,8 @@ void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
                                | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
     ImGui::PushItemWidth(178);
     tools(editor);
+    if (showAnimation)
+        animationPanel(editor);
     ImGui::PopItemWidth();
     ImGui::End();
 

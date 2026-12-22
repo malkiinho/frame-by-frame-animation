@@ -12,6 +12,8 @@ public:
 
 private:
     bool showOptions = true;
+    bool showAnimation = true;
 
     void tools(Editor& editor);
+    void animationPanel(Editor& editor);
 };
