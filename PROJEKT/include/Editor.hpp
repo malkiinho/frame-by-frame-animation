@@ -22,6 +22,7 @@ public:
     void endDrawing(sf::Vector2f point);
     void finishLine();
     void cancelDrawing();
+    void undo();
     std::optional<Shape> preview(sf::Vector2f mouse) const;
 
 private:

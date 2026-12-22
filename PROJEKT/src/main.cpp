@@ -45,11 +45,15 @@ static void handleInput(const sf::Event& event, sf::RenderWindow& window, Editor
     {
         if (io.WantCaptureKeyboard)
             return;
-        if (key->code == sf::Keyboard::Key::Enter)
+        if (key->control && key->code == sf::Keyboard::Key::Z)
+            editor.undo();
+        else if (key->code == sf::Keyboard::Key::Enter)
             editor.finishLine();
         else if (key->code == sf::Keyboard::Key::Escape)
             editor.cancelDrawing();
     }
+    else if (event.is<sf::Event::FocusLost>())
+        editor.cancelDrawing();
 }
 
 int main(int argc, char* argv[])

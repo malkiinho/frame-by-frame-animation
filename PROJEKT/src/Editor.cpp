@@ -78,6 +78,16 @@ void Editor::cancelDrawing()
     dragStart.reset();
 }
 
+void Editor::undo()
+{
+    if (!points.empty())
+        points.pop_back();
+    else if (dragStart)
+        dragStart.reset();
+    else if (!frame().shapes.empty())
+        frame().shapes.pop_back();
+}
+
 std::optional<Shape> Editor::preview(sf::Vector2f mouse) const
 {
     if (dragStart)
