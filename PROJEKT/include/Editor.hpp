@@ -17,6 +17,9 @@ public:
     bool filled = false;
     int thickness = 3;
 
+    bool showPrevious = true;
+    int opacity = 40;
+
     Frame& frame();
     void goTo(std::size_t index);
     void nextFrame();

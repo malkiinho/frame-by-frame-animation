@@ -2,6 +2,7 @@
 #include "Shapes.hpp"
 
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Window/Mouse.hpp>
 #include <algorithm>
 #include <cstdint>
@@ -31,6 +32,19 @@ void Canvas::draw(sf::RenderWindow& window, const Editor& editor)
     window.clear({39, 44, 54});
     sf::RectangleShape paper({CanvasWidth, CanvasHeight});
     window.draw(paper);
+
+    if (!editor.playing && editor.showPrevious && editor.current > 0)
+    {
+        // Najpierw rysujemy całą poprzednią klatkę, potem zmieniamy jej przezroczystość.
+        previous.clear(sf::Color::Transparent);
+        for (const Shape& shape : frames[editor.current - 1].shapes)
+            drawShape(previous, shape);
+        previous.display();
+
+        sf::Sprite layer(previous.getTexture());
+        layer.setColor({255, 255, 255, static_cast<std::uint8_t>(editor.opacity * 255 / 100)});
+        window.draw(layer);
+    }
 
     for (const Shape& shape : frame.shapes)
         drawShape(window, shape);

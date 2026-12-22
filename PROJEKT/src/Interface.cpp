@@ -64,6 +64,8 @@ void Interface::animationPanel(Editor& editor)
     ImGui::EndDisabled();
 
     ImGui::Spacing();
+    ImGui::Checkbox("Previous frame layer", &editor.showPrevious);
+    ImGui::SliderInt("Opacity", &editor.opacity, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp);
     ImGui::SliderInt("FPS", &editor.animation.fps, 1, 60, "%d", ImGuiSliderFlags_AlwaysClamp);
     if (ImGui::Button(editor.playing ? "Stop" : "Play", {-1, 34}))
         editor.togglePlayback();
