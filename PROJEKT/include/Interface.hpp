@@ -11,6 +11,7 @@ public:
     void draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas);
 
 private:
+    bool showOptions = true;
 
     void tools(Editor& editor);
 };

@@ -143,10 +143,31 @@ void drawShape(sf::RenderTarget& target, const Shape& shape)
     if (points.size() < 2)
         return;
 
+    if (shape.isClosed() && shape.filled)
+    {
+        sf::VertexArray fill(sf::PrimitiveType::TriangleFan);
+        for (auto point : points)
+            fill.append({point, shape.fill});
+        target.draw(fill);
+    }
+
     float width = static_cast<float>(shape.thickness);
     for (std::size_t i = 1; i < points.size(); ++i)
         thickLine(target, points[i - 1], points[i], width, shape.border);
 
     if (shape.isClosed())
         thickLine(target, points.back(), points.front(), width, shape.border);
+
+    // Kółka zakrywają przerwy w rogach grubych linii.
+    if (width >= 3 && (shape.type == 'l' || shape.type == 'q' || shape.type == 'p'))
+    {
+        sf::CircleShape corner(width / 2, 16);
+        corner.setOrigin({width / 2, width / 2});
+        corner.setFillColor(shape.border);
+        for (auto point : points)
+        {
+            corner.setPosition(point);
+            target.draw(corner);
+        }
+    }
 }

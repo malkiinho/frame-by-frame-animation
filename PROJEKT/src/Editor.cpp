@@ -25,6 +25,8 @@ Shape Editor::newShape() const
 {
     Shape shape;
     shape.border = toColor(border);
+    shape.fill = toColor(fill);
+    shape.filled = filled;
     shape.thickness = thickness;
     return shape;
 }

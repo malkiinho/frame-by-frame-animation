@@ -22,7 +22,12 @@ void Interface::tools(Editor& editor)
 
     ImGui::Spacing();
     ImGui::ColorEdit3("Border", editor.border, ImGuiColorEditFlags_DisplayRGB);
-    ImGui::SliderInt("Thickness", &editor.thickness, 1, 50, "%d", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::ColorEdit3("Fill", editor.fill, ImGuiColorEditFlags_DisplayRGB);
+    if (showOptions)
+    {
+        ImGui::Checkbox("Fill closed shapes", &editor.filled);
+        ImGui::SliderInt("Thickness", &editor.thickness, 1, 50, "%d", ImGuiSliderFlags_AlwaysClamp);
+    }
 
     if (editor.tool == Tool::None)
         ImGui::TextDisabled("Select a drawing tool.");
