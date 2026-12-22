@@ -28,6 +28,27 @@ void Editor::nextFrame()
     goTo(current + 1);
 }
 
+void Editor::togglePlayback()
+{
+    cancelDrawing();
+    playing = !playing;
+    timer = 0;
+}
+
+void Editor::update(float seconds)
+{
+    if (!playing)
+        return;
+
+    timer += seconds;
+    float duration = 1.f / animation.fps;
+    while (timer >= duration)
+    {
+        timer -= duration;
+        current = (current + 1) % animation.frames.size();
+    }
+}
+
 static sf::Color toColor(const float rgb[3])
 {
     // ImGui podaje kolor od 0 do 1, a SFML od 0 do 255.
@@ -50,7 +71,7 @@ Shape Editor::newShape() const
 
 void Editor::startDrawing(sf::Vector2f point)
 {
-    if (tool == Tool::None)
+    if (playing || tool == Tool::None)
         return;
 
     if (tool == Tool::Polyline || tool == Tool::Curve)

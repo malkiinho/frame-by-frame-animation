@@ -24,6 +24,9 @@ static bool setupGui(sf::RenderWindow& window, const std::filesystem::path&)
 static void handleInput(const sf::Event& event, sf::RenderWindow& window, Editor& editor)
 {
     const auto& io = ImGui::GetIO();
+    if (editor.playing)
+        return;
+
     if (const auto* press = event.getIf<sf::Event::MouseButtonPressed>())
     {
         // Kliknięcie w panel lub poza kartką nie może zostawić śladu.
@@ -87,6 +90,7 @@ int main(int argc, char* argv[])
 
         sf::Time elapsed = clock.restart();
         ImGui::SFML::Update(window, elapsed);
+        editor.update(elapsed.asSeconds());
         ui.draw(window, editor, canvas);
         canvas.draw(window, editor);
         ImGui::SFML::Render(window);

@@ -44,6 +44,7 @@ void Interface::animationPanel(Editor& editor)
     ImGui::Text("Frame %zu / %zu", editor.current + 1, editor.animation.frames.size());
 
     float half = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 2;
+    ImGui::BeginDisabled(editor.playing);
     ImGui::BeginDisabled(editor.current == 0);
     if (ImGui::Button("Previous", {half, 0}))
         editor.goTo(editor.current - 1);
@@ -60,8 +61,12 @@ void Interface::animationPanel(Editor& editor)
         editor.cancelDrawing();
         editor.frame().shapes.clear();
     }
+    ImGui::EndDisabled();
 
     ImGui::Spacing();
+    ImGui::SliderInt("FPS", &editor.animation.fps, 1, 60, "%d", ImGuiSliderFlags_AlwaysClamp);
+    if (ImGui::Button(editor.playing ? "Stop" : "Play", {-1, 34}))
+        editor.togglePlayback();
 }
 
 void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
