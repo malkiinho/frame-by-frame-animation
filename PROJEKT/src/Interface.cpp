@@ -1,10 +1,11 @@
 #include "Interface.hpp"
 #include <imgui.h>
+#include <ImGuiFileDialog.h>
 
 #include <algorithm>
 #include <filesystem>
 
-void Interface::menu(Editor& editor, Canvas&)
+void Interface::menu(Editor& editor, Canvas& canvas)
 {
     if (!ImGui::BeginMainMenuBar())
         return;
@@ -16,7 +17,17 @@ void Interface::menu(Editor& editor, Canvas&)
             editor.animation = Animation{};
             editor.playing = false;
             editor.goTo(0);
+            canvas.clearCache();
+            status.clear();
         }
+
+        IGFD::FileDialogConfig config;
+        config.path = ".";
+        config.flags = ImGuiFileDialogFlags_Modal | ImGuiFileDialogFlags_CaseInsensitiveExtention;
+        auto dialog = ImGuiFileDialog::Instance();
+
+        if (ImGui::MenuItem("Open background...", nullptr, false, !editor.playing))
+            dialog->OpenDialog("OpenBg", "Open background", "Images{.png,.jpg,.jpeg,.bmp}", config);
 
         ImGui::Separator();
         if (ImGui::MenuItem("Exit"))
@@ -111,6 +122,37 @@ void Interface::animationPanel(Editor& editor)
         editor.togglePlayback();
 }
 
+void Interface::fileDialogs(Editor& editor, Canvas& canvas)
+{
+    auto dialog = ImGuiFileDialog::Instance();
+    ImVec2 size = ImGui::GetIO().DisplaySize;
+    ImVec2 minimum(std::min(850.f, size.x - 20), std::min(480.f, size.y - 20));
+
+    // W danej chwili otwarte jest tylko jedno okno wyboru pliku.
+    for (const std::string key : {"OpenBg"})
+    {
+        if (!dialog->Display(key, ImGuiWindowFlags_NoCollapse, minimum, size))
+            continue;
+
+        if (dialog->IsOk())
+        {
+            auto path = std::filesystem::u8path(dialog->GetFilePathName(IGFD_ResultMode_AddIfNoFileExt));
+            if (key == "OpenBg")
+            {
+                if (canvas.background(path))
+                {
+                    editor.frame().background = path;
+                    status = "Background loaded";
+                }
+                else
+                    status = "Cannot load image";
+            }
+        }
+        dialog->Close();
+        break;
+    }
+}
+
 void Interface::popups()
 {
     if (exitRequested)
@@ -157,9 +199,12 @@ void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
     tools(editor);
     if (showAnimation)
         animationPanel(editor);
+    if (!status.empty())
+        ImGui::TextWrapped("%s", status.c_str());
     ImGui::PopItemWidth();
     ImGui::End();
 
+    fileDialogs(editor, canvas);
     popups();
     canvas.fit(window, width, top);
 }

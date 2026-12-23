@@ -23,7 +23,7 @@ add_executable(Projekt27 WIN32
 )
 
 target_include_directories(Projekt27 PRIVATE include)
-target_link_libraries(Projekt27 PRIVATE SFML::Graphics ImGui-SFML::ImGui-SFML)
+target_link_libraries(Projekt27 PRIVATE SFML::Graphics ImGui-SFML::ImGui-SFML ImGuiFileDialog)
 if(WIN32)
     target_link_libraries(Projekt27 PRIVATE SFML::Main)
 endif()

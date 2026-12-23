@@ -24,10 +24,15 @@ FetchContent_Declare(imgui_sfml
     URL https://codeload.github.com/SFML/imgui-sfml/zip/refs/tags/v3.0
     URL_HASH SHA256=000d37c5a2cf6b4cf64fc65183af70cbe1b0f798c0598d2bc0acbad09d69286f
 )
+FetchContent_Declare(dialog
+    URL https://codeload.github.com/aiekick/ImGuiFileDialog/zip/refs/tags/v0.6.7
+    URL_HASH SHA256=939fa922162a490353f17b4bc15e59110fc9ea81c123acc29c6e5f3c8f1bbc7c
+)
 
 FetchContent_MakeAvailable(sfml imgui)
 
 # ImGui-SFML ma użyć SFML i ImGui pobranych wyżej.
 set(IMGUI_DIR "${imgui_SOURCE_DIR}")
 set(IMGUI_SFML_FIND_SFML OFF)
-FetchContent_MakeAvailable(imgui_sfml)
+FetchContent_MakeAvailable(imgui_sfml dialog)
+target_link_libraries(ImGuiFileDialog PUBLIC ImGui-SFML::ImGui-SFML)

@@ -15,9 +15,11 @@ private:
     bool showOptions = true;
     bool showAnimation = true;
     bool showAbout = false;
+    std::string status;
 
     void menu(Editor& editor, Canvas& canvas);
     void tools(Editor& editor);
     void animationPanel(Editor& editor);
+    void fileDialogs(Editor& editor, Canvas& canvas);
     void popups();
 };

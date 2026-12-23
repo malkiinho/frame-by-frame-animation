@@ -25,13 +25,50 @@ void Canvas::fit(sf::RenderWindow& window, float left, float top)
     window.setView(view);
 }
 
+const sf::Texture* Canvas::background(const std::filesystem::path& path)
+{
+    if (path.empty())
+        return nullptr;
+
+    // Obraz wczytujemy raz, a potem korzystamy z gotowej tekstury.
+    auto [it, added] = images.try_emplace(path);
+    if (added && !it->second.loadFromFile(path))
+        return nullptr;
+    if (it->second.getSize().x == 0)
+        return nullptr;
+
+    return &it->second;
+}
+
+void Canvas::clearCache()
+{
+    images.clear();
+}
+
+void Canvas::drawBackground(sf::RenderTarget& target, const std::filesystem::path& path, int)
+{
+    sf::RectangleShape paper({CanvasWidth, CanvasHeight});
+    target.draw(paper);
+
+    const sf::Texture* texture = background(path);
+    if (!texture)
+        return;
+
+    sf::Sprite image(*texture);
+    sf::Vector2f size(texture->getSize());
+    float scale = std::min(CanvasWidth / size.x, CanvasHeight / size.y);
+    image.setScale({scale, scale});
+    image.setPosition({(CanvasWidth - size.x * scale) / 2, (CanvasHeight - size.y * scale) / 2});
+
+    target.draw(image);
+}
+
 void Canvas::draw(sf::RenderWindow& window, const Editor& editor)
 {
     const auto& frames = editor.animation.frames;
     const auto& frame = frames[editor.current];
     window.clear({39, 44, 54});
-    sf::RectangleShape paper({CanvasWidth, CanvasHeight});
-    window.draw(paper);
+    drawBackground(window, frame.background, 0);
 
     if (!editor.playing && editor.showPrevious && editor.current > 0)
     {

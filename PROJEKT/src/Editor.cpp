@@ -23,6 +23,7 @@ void Editor::nextFrame()
     if (current + 1 == animation.frames.size())
     {
         Frame next;
+        next.background = frame().background;
         animation.frames.push_back(std::move(next));
     }
     goTo(current + 1);
