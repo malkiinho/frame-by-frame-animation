@@ -6,6 +6,7 @@
 class Interface
 {
 public:
+    bool exitRequested = false;
     bool closeWindow = false;
 
     void draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas);
@@ -13,7 +14,10 @@ public:
 private:
     bool showOptions = true;
     bool showAnimation = true;
+    bool showAbout = false;
 
+    void menu(Editor& editor, Canvas& canvas);
     void tools(Editor& editor);
     void animationPanel(Editor& editor);
+    void popups();
 };

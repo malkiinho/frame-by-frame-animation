@@ -4,6 +4,46 @@
 #include <algorithm>
 #include <filesystem>
 
+void Interface::menu(Editor& editor, Canvas&)
+{
+    if (!ImGui::BeginMainMenuBar())
+        return;
+
+    if (ImGui::BeginMenu("File"))
+    {
+        if (ImGui::MenuItem("New"))
+        {
+            editor.animation = Animation{};
+            editor.playing = false;
+            editor.goTo(0);
+        }
+
+        ImGui::Separator();
+        if (ImGui::MenuItem("Exit"))
+            exitRequested = true;
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Edit"))
+    {
+        if (ImGui::MenuItem("Undo", "Ctrl+Z", false, !editor.playing))
+            editor.undo();
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("View"))
+    {
+        ImGui::MenuItem("Show tool options", nullptr, &showOptions);
+        ImGui::MenuItem("Show animation panel", nullptr, &showAnimation);
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Help"))
+    {
+        if (ImGui::MenuItem("About"))
+            showAbout = true;
+        ImGui::EndMenu();
+    }
+    ImGui::EndMainMenuBar();
+}
+
 void Interface::tools(Editor& editor)
 {
     ImGui::SeparatorText("Tools");
@@ -71,8 +111,42 @@ void Interface::animationPanel(Editor& editor)
         editor.togglePlayback();
 }
 
+void Interface::popups()
+{
+    if (exitRequested)
+    {
+        ImGui::OpenPopup("Exit");
+        exitRequested = false;
+    }
+    if (showAbout)
+    {
+        ImGui::OpenPopup("About");
+        showAbout = false;
+    }
+
+    if (ImGui::BeginPopupModal("Exit", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::TextUnformatted("Are you sure you want to exit?");
+        if (ImGui::Button("Yes", {110, 0}))
+            closeWindow = true;
+        ImGui::SameLine();
+        if (ImGui::Button("No", {110, 0}))
+            ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+    if (ImGui::BeginPopupModal("About", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::TextUnformatted("Frame-by-frame animation (rotoscoping)");
+        ImGui::TextUnformatted("Author: Bartlomiej Malecki");
+        if (ImGui::Button("OK", {100, 0}))
+            ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+}
+
 void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
 {
+    menu(editor, canvas);
     float top = ImGui::GetFrameHeight();
     float width = 314;
     ImGui::SetNextWindowPos({0, top});
@@ -86,5 +160,6 @@ void Interface::draw(sf::RenderWindow& window, Editor& editor, Canvas& canvas)
     ImGui::PopItemWidth();
     ImGui::End();
 
+    popups();
     canvas.fit(window, width, top);
 }

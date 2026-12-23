@@ -83,7 +83,7 @@ int main(int argc, char* argv[])
         {
             ImGui::SFML::ProcessEvent(window, *event);
             if (event->is<sf::Event::Closed>())
-                ui.closeWindow = true;
+                ui.exitRequested = true;
             else
                 handleInput(*event, window, editor);
         }
