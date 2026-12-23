@@ -115,6 +115,7 @@ void Interface::animationPanel(Editor& editor)
     ImGui::EndDisabled();
 
     ImGui::Spacing();
+    ImGui::SliderInt("Brightness", &editor.brightness, -100, 100, "%d", ImGuiSliderFlags_AlwaysClamp);
     ImGui::Checkbox("Previous frame layer", &editor.showPrevious);
     ImGui::SliderInt("Opacity", &editor.opacity, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp);
     ImGui::SliderInt("FPS", &editor.animation.fps, 1, 60, "%d", ImGuiSliderFlags_AlwaysClamp);

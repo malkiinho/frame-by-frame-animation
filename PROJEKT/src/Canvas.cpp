@@ -45,7 +45,7 @@ void Canvas::clearCache()
     images.clear();
 }
 
-void Canvas::drawBackground(sf::RenderTarget& target, const std::filesystem::path& path, int)
+void Canvas::drawBackground(sf::RenderTarget& target, const std::filesystem::path& path, int brightness)
 {
     sf::RectangleShape paper({CanvasWidth, CanvasHeight});
     target.draw(paper);
@@ -60,7 +60,19 @@ void Canvas::drawBackground(sf::RenderTarget& target, const std::filesystem::pat
     image.setScale({scale, scale});
     image.setPosition({(CanvasWidth - size.x * scale) / 2, (CanvasHeight - size.y * scale) / 2});
 
+    if (brightness < 0)
+    {
+        auto gray = static_cast<std::uint8_t>(255 * (100 + brightness) / 100);
+        image.setColor({gray, gray, gray});
+    }
     target.draw(image);
+
+    // Dodatnia jasność to biała warstwa na zdjęciu.
+    if (brightness > 0)
+    {
+        paper.setFillColor({255, 255, 255, static_cast<std::uint8_t>(brightness * 255 / 100)});
+        target.draw(paper);
+    }
 }
 
 void Canvas::draw(sf::RenderWindow& window, const Editor& editor)
@@ -68,7 +80,7 @@ void Canvas::draw(sf::RenderWindow& window, const Editor& editor)
     const auto& frames = editor.animation.frames;
     const auto& frame = frames[editor.current];
     window.clear({39, 44, 54});
-    drawBackground(window, frame.background, 0);
+    drawBackground(window, frame.background, editor.brightness);
 
     if (!editor.playing && editor.showPrevious && editor.current > 0)
     {

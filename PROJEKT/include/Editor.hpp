@@ -17,6 +17,7 @@ public:
     bool filled = false;
     int thickness = 3;
 
+    int brightness = 0;
     bool showPrevious = true;
     int opacity = 40;
 
