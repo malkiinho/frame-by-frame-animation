@@ -19,6 +19,7 @@ add_executable(Projekt27 WIN32
     src/Editor.cpp
     src/Shapes.cpp
     src/Canvas.cpp
+    src/AnimationIO.cpp
     src/Interface.cpp
 )
 

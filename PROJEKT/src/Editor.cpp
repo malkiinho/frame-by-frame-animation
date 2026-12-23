@@ -1,4 +1,5 @@
 #include "Editor.hpp"
+#include "AnimationIO.hpp"
 #include "Shapes.hpp"
 
 #include <algorithm>
@@ -23,7 +24,11 @@ void Editor::nextFrame()
     if (current + 1 == animation.frames.size())
     {
         Frame next;
-        next.background = frame().background;
+        next.background = nextFile(frame().background);
+        std::error_code error;
+        if (next.background.empty() || !std::filesystem::is_regular_file(next.background, error))
+            next.background = frame().background;
+
         animation.frames.push_back(std::move(next));
     }
     goTo(current + 1);

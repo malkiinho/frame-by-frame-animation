@@ -1,6 +1,7 @@
 #include "Interface.hpp"
 #include <imgui.h>
 #include <ImGuiFileDialog.h>
+#include "AnimationIO.hpp"
 
 #include <algorithm>
 #include <filesystem>
