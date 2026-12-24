@@ -30,6 +30,9 @@ void Interface::menu(Editor& editor, Canvas& canvas)
         if (ImGui::MenuItem("Open background...", nullptr, false, !editor.playing))
             dialog->OpenDialog("OpenBg", "Open background", "Images{.png,.jpg,.jpeg,.bmp}", config);
 
+        if (ImGui::MenuItem("Open animation..."))
+            dialog->OpenDialog("OpenAnim", "Open animation", "Animations{.txt,.anim}", config);
+
         if (ImGui::MenuItem("Save animation..."))
         {
             config.flags |= ImGuiFileDialogFlags_ConfirmOverwrite;
@@ -137,7 +140,7 @@ void Interface::fileDialogs(Editor& editor, Canvas& canvas)
     ImVec2 minimum(std::min(850.f, size.x - 20), std::min(480.f, size.y - 20));
 
     // W danej chwili otwarte jest tylko jedno okno wyboru pliku.
-    for (const std::string key : {"OpenBg", "SaveAnim"})
+    for (const std::string key : {"OpenBg", "OpenAnim", "SaveAnim"})
     {
         if (!dialog->Display(key, ImGuiWindowFlags_NoCollapse, minimum, size))
             continue;
@@ -154,6 +157,18 @@ void Interface::fileDialogs(Editor& editor, Canvas& canvas)
                 }
                 else
                     status = "Cannot load image";
+            }
+            else if (key == "OpenAnim")
+            {
+                if (loadAnimation(path, editor.animation))
+                {
+                    editor.playing = false;
+                    editor.goTo(0);
+                    canvas.clearCache();
+                    status = "Animation loaded";
+                }
+                else
+                    status = "Cannot load animation";
             }
             else
                 status = saveAnimation(path, editor.animation) ? "Animation saved" : "Save failed";
