@@ -79,8 +79,10 @@ int main(int argc, char* argv[])
     auto desktop = sf::VideoMode::getDesktopMode().size;
     sf::Vector2u size{std::min(CanvasWidth, desktop.x * 95 / 100),
                       std::min(CanvasHeight, desktop.y * 85 / 100)};
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 4;
     sf::RenderWindow window(sf::VideoMode(size), "IUiBG - Animacje poklatkowe",
-                            sf::Style::Default, sf::State::Windowed);
+                            sf::Style::Default, sf::State::Windowed, settings);
     window.setFramerateLimit(60);
     window.setMinimumSize(sf::Vector2u{720, 480});
 
