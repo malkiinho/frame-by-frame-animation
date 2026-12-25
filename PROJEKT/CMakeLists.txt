@@ -33,3 +33,11 @@ if(MSVC)
 else()
     target_compile_options(Projekt27 PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+# Program szuka czcionki obok pliku wykonywalnego.
+add_custom_command(TARGET Projekt27 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${FONT_DIR}/Roboto-Light.ttf" "${FONT_DIR}/Roboto-LICENSE.txt"
+        "$<TARGET_FILE_DIR:Projekt27>"
+    VERBATIM
+)

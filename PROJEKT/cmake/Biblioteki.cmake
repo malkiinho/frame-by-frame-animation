@@ -36,3 +36,14 @@ set(IMGUI_DIR "${imgui_SOURCE_DIR}")
 set(IMGUI_SFML_FIND_SFML OFF)
 FetchContent_MakeAvailable(imgui_sfml dialog)
 target_link_libraries(ImGuiFileDialog PUBLIC ImGui-SFML::ImGui-SFML)
+
+# Jeśli plik ma już dobrą sumę kontrolną, CMake nie pobiera go ponownie.
+set(FONT_DIR "${FETCHCONTENT_BASE_DIR}/roboto")
+set(ROBOTO_URL "https://raw.githubusercontent.com/googlefonts/roboto/38062f4b4a0be4346d07a928408da21602545e9e")
+file(MAKE_DIRECTORY "${FONT_DIR}")
+file(DOWNLOAD "${ROBOTO_URL}/src/hinted/Roboto-Light.ttf" "${FONT_DIR}/Roboto-Light.ttf"
+    EXPECTED_HASH SHA256=028f843b1990ba46e2a1c4ef1b82729c4da9a946b0d9d8dbf59e623d1095e454
+    TLS_VERIFY ON)
+file(DOWNLOAD "${ROBOTO_URL}/LICENSE" "${FONT_DIR}/Roboto-LICENSE.txt"
+    EXPECTED_HASH SHA256=c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+    TLS_VERIFY ON)

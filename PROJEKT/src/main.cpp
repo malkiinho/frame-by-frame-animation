@@ -8,16 +8,31 @@
 #include <algorithm>
 #include <filesystem>
 
-static bool setupGui(sf::RenderWindow& window, const std::filesystem::path&)
+static bool setupGui(sf::RenderWindow& window, const std::filesystem::path& folder)
 {
     if (!ImGui::SFML::Init(window, false))
         return false;
 
     auto& io = ImGui::GetIO();
     io.IniFilename = nullptr;
-    io.Fonts->AddFontDefault();
+    auto font = folder / "Roboto-Light.ttf";
+    if (std::filesystem::is_regular_file(font))
+    {
+        // Zakres obejmuje też polskie litery w nazwach plików.
+        static const ImWchar letters[] = {0x20, 0x17F, 0};
+        io.Fonts->AddFontFromFileTTF(font.u8string().c_str(), 20.f, nullptr, letters);
+    }
+    if (io.Fonts->Fonts.empty())
+        io.Fonts->AddFontDefault();
 
     ImGui::StyleColorsDark();
+    auto& style = ImGui::GetStyle();
+    style.FrameRounding = 4;
+    style.WindowPadding = {14, 12};
+    style.FramePadding = {6, 4};
+    style.ItemSpacing = {8, 5};
+    style.Colors[ImGuiCol_WindowBg] = {0.09f, 0.11f, 0.15f, 1};
+    style.Colors[ImGuiCol_Button] = {0.15f, 0.31f, 0.48f, 1};
     return ImGui::SFML::UpdateFontTexture();
 }
 
