@@ -2,7 +2,7 @@
 
 ## Uruchamianie w VS Code
 
-Otwórz folder `IUiBG` w VS Code w trybie WSL (Ubuntu 22.04). W tym folderze jest konfiguracja `.vscode`.
+Otwórz folder `IUiBG` w VS Code. W tym folderze jest konfiguracja `.vscode`.
 
 - **F5** buduje program i uruchamia go z debugerem GDB.
 - **Ctrl+F5** uruchamia program bez debugowania.
