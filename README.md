@@ -1,36 +1,85 @@
-# Projekt 27 – animacje poklatkowe
+# Animacje poklatkowe
 
-## Uruchamianie w VS Code
+Edytor do rysowania animacji wektorowych klatka po klatce. Możesz zacząć od pustego płótna albo wczytać serię obrazów i odrysować ruch postaci. Półprzezroczysty podgląd poprzedniej klatki pomaga ustawić kolejny rysunek.
 
-Otwórz folder `IUiBG` w VS Code. W tym folderze jest konfiguracja `.vscode`.
+## Jak działa edytor
 
-- **F5** buduje program i uruchamia go z debugerem GDB.
-- **Ctrl+F5** uruchamia program bez debugowania.
-- **Ctrl+Shift+B** tylko buduje projekt.
+[![Podgląd edytora. Rysowanie słońca, porównanie dwóch klatek i odtwarzanie animacji Koi](docs/preview.gif)](docs/preview.mp4)
 
-Przy pierwszej konfiguracji potrzebny jest internet. CMake pobiera SFML 3.0.2, FreeType 2.13.2, Dear ImGui 1.91.9b, ImGui-SFML 3.0, ImGuiFileDialog 0.6.7 i czcionkę Roboto Light. Wersje i adresy są w `PROJEKT/cmake/Biblioteki.cmake`. Pobrane pliki trafiają do `build/_deps`.
+[Obejrzyj film w pełnej rozdzielczości (MP4, 26 s)](https://raw.githubusercontent.com/malkiinho/frame-by-frame-animation/main/docs/preview.mp4)
 
-## Uruchamianie w terminalu WSL
+Żeby obejrzeć przykład w edytorze, wybierz **File → Open animation**, otwórz [`PROJEKT/Koi.anim`](PROJEKT/Koi.anim) i kliknij **Play**. Animacja ma 1000 klatek i trwa 40 sekund przy 25 FPS. Pierwsze wczytanie może potrwać kilka sekund.
 
-W folderze `IUiBG` wykonaj kolejno
+## Budowanie projektu
+
+Potrzebujesz kompilatora z obsługą C++17, CMake i dostępu do internetu przy pierwszej konfiguracji. CMake pobiera SFML, FreeType, Dear ImGui, ImGui-SFML, ImGuiFileDialog i czcionkę Roboto Light. Wersje i adresy znajdziesz w [Biblioteki.cmake](PROJEKT/cmake/Biblioteki.cmake).
+
+Pobierz projekt i przejdź do katalogu głównego repozytorium.
 
 ```bash
-cmake -S PROJEKT -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target Projekt27 --parallel 6
+git clone https://github.com/malkiinho/frame-by-frame-animation.git
+cd frame-by-frame-animation
+```
+
+### Windows
+
+Zainstaluj Visual Studio lub Build Tools z pakietem **Desktop development with C++** oraz CMake w wersji co najmniej 3.24. Jeśli korzystasz z CMake dołączonego do Visual Studio, otwórz **Developer PowerShell**. Dla generatora Visual Studio wykonaj poniższe polecenia.
+
+```powershell
+cmake -S PROJEKT -B build -A x64
+cmake --build build --config Release --target Projekt27 --parallel
+.\build\Release\Projekt27.exe
+```
+
+### Linux i macOS
+
+Potrzebujesz CMake 3.22 lub nowszego, kompilatora GCC lub Clang i narzędzia Make.
+
+**Ubuntu i Debian** wymagają bibliotek systemowych X11, OpenGL i udev. Zainstalujesz je razem z narzędziami do kompilacji.
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev
+```
+
+**macOS** wymaga narzędzi wiersza poleceń Xcode i CMake. Jeśli korzystasz z Homebrew, możesz użyć poniższych poleceń.
+
+```bash
+xcode-select --install
+brew install cmake
+```
+
+Na Linuksie i macOS wykonaj te same polecenia w katalogu głównym repozytorium.
+
+```bash
+cmake -S PROJEKT -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target Projekt27 --parallel
 ./build/Projekt27
 ```
 
-Projekt używa C++17 i CMake od wersji 3.22. Na Ubuntu wymaga też Make, kompilatora GCC, bibliotek systemowych X11, OpenGL i udev oraz środowiska graficznego, np. WSLg.
+W **WSL** użyj instrukcji dla Linuksa. Do wyświetlenia okna potrzebujesz środowiska graficznego, np. WSLg.
 
-## Jak rysować
+### Visual Studio Code
 
-1. W menu **File → Open background** wybierz obraz PNG, JPG lub BMP. Możesz też zacząć od pustej kartki.
-2. Przy łamanej i krzywej klikaj lewym przyciskiem myszy. Zakończ prawym przyciskiem albo klawiszem **Enter**. Pozostałe figury narysujesz, przeciągając mysz.
-3. **Esc** anuluje rysowanie. **Ctrl+Z** cofa ostatni punkt lub figurę.
-4. **Next frame** przechodzi dalej. Na końcu dodaje klatkę i szuka kolejnego obrazu, np. po `kadr007.png` szuka `kadr008.png`. Jeśli go nie znajdzie, używa tego samego tła.
-5. Ustaw **FPS** i kliknij **Play**. Do zapisu i odczytu służą **File → Save animation** i **File → Open animation**.
+Otwórz folder główny repozytorium, w którym znajduje się [`.vscode`](.vscode). Rozszerzenia **CMake Tools** i **C/C++** pozwalają budować i debugować projekt. W CMake Tools wybierz kompilator i cel `Projekt27`.
 
-Animacja jest zapisywana jako tekst w pliku `.txt` lub `.anim`. Plik zawiera ścieżki do obrazów tła. Przy przenoszeniu animacji zachowaj układ folderów z obrazami.
+Dołączony profil **F5** używa GDB pod ścieżką `/usr/bin/gdb` i jest przeznaczony dla Linuksa oraz WSL. Na Windowsie i macOS uruchom program przez CMake Tools albo skorzystaj z poleceń dla swojego systemu.
+
+## Rysowanie i odtwarzanie
+
+| Czynność | Jak to zrobić |
+| --- | --- |
+| Wczytanie tła | **File → Open background** obsługuje PNG, JPG i BMP. |
+| Łamana lub krzywa | Klikaj lewym przyciskiem, żeby dodać punkty. Zakończ prawym przyciskiem lub klawiszem **Enter**. |
+| Okrąg, elipsa, kwadrat lub trójkąt | Wybierz narzędzie i przeciągnij myszą. **Fill closed shapes** włącza wypełnienie. |
+| Anulowanie i cofanie | **Esc** anuluje rysowanie. **Ctrl+Z** cofa ostatni punkt lub figurę. |
+| Zmiana klatki | **Previous** i **Next frame** przełączają klatki. Na końcu animacji **Next frame** dodaje nową. |
+| Podgląd poprzedniej klatki | Włącz **Previous frame layer** i ustaw przezroczystość suwakiem **Opacity**. |
+| Odtwarzanie | Ustaw **FPS** od 1 do 60 i kliknij **Play**. **Stop** zatrzymuje animację na bieżącej klatce. |
+
+Przy tworzeniu nowej klatki program szuka kolejnego numeru w nazwie obrazu. Po `kadr007.png` spróbuje otworzyć `kadr008.png`. Jeśli go nie znajdzie, zachowa dotychczasowe tło.
+
+**File → Save animation** zapisuje rysunki, tempo odtwarzania i ścieżki do obrazów w pliku tekstowym `.anim` lub `.txt`. Przy przenoszeniu projektu skopiuj też obrazy tła, zachowując układ folderów.
 
 ## Podział kodu
 
