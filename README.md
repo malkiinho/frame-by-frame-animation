@@ -4,8 +4,7 @@ Edytor do rysowania animacji wektorowych klatka po klatce. Możesz zacząć od p
 
 ## Jak działa edytor
 
-[![Podgląd edytora. Rysowanie słońca, porównanie dwóch klatek i odtwarzanie animacji Koi](docs/preview.gif)](docs/preview.mp4)
-
+![Podgląd edytora. Rysowanie słońca, porównanie dwóch klatek i odtwarzanie animacji Koi](docs/preview.gif)
 
 Żeby obejrzeć przykład w edytorze, wybierz **File → Open animation**, otwórz [`PROJEKT/Koi.anim`](PROJEKT/Koi.anim) i kliknij **Play**. Animacja ma 1000 klatek i trwa 40 sekund przy 25 FPS. Pierwsze wczytanie może potrwać kilka sekund.
 
